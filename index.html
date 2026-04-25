@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Calculadora Flamengo 3D - Mengão Rubro-Negro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1a0808 0%, #0a0202 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', sans-serif;
+            padding: 20px;
+            position: relative;
+            perspective: 800px;
+        }
+
+        /* Efeito de fundo com escudo do Flamengo estilizado */
+        body::before {
+            content: "CRF";
+            position: fixed;
+            font-size: 280px;
+            font-weight: 900;
+            opacity: 0.03;
+            bottom: -30px;
+            right: -30px;
+            pointer-events: none;
+            font-family: 'Helvetica Neue', sans-serif;
+            letter-spacing: 15px;
+            color: #c70a0a;
+            transform: rotate(-15deg);
+        }
+
+        /* Container principal 3D */
+        .calculator-3d {
+            max-width: 420px;
+            width: 100%;
+            margin: auto;
+            transform-style: preserve-3d;
+            transform: rotateX(2deg) rotateY(-1deg);
+            transition: transform 0.3s ease;
+        }
+
+        .calculator-3d:hover {
+            transform: rotateX(0deg) rotateY(0deg);
+        }
+
+        /* Corpo da calculadora com efeito 3D realista */
+        .calculator-body {
+            background: linear-gradient(135deg, #1e0a0a 0%, #0f0404 100%);
+            border-radius: 65px;
+            padding: 25px 22px 32px 22px;
+            box-shadow: 
+                0 40px 50px rgba(0, 0, 0, 0.6),
+                0 0 0 8px #8b0000,
+                0 0 0 12px #3a0000,
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                inset 0 -2px 0 rgba(0, 0, 0, 0.3);
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        /* Decoração superior rubro-negra */
+        .flamengo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 0 10px;
+        }
+
+        .shield-decoration {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .red-strip {
+            width: 50px;
+            height: 6px;
+            background: linear-gradient(90deg, #c70a0a, #ff2a2a);
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.3);
+        }
+
+        .black-strip {
+            width: 50px;
+            height: 6px;
+            background: linear-gradient(90deg, #1a1a1a, #2a2a2a);
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        .fla-logo {
+            background: linear-gradient(145deg, #d4af37, #a67c00);
+            padding: 6px 20px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+            color: #2a0a0a;
+            text-shadow: 0 1px 0 #ffdd88;
+            box-shadow: 0 4px 0 #6b4c00, inset 0 1px 0 rgba(255,255,200,0.5);
+            font-family: 'Helvetica Neue', sans-serif;
+        }
+
+        /* Display 3D com vidro */
+        .display-3d {
+            background: linear-gradient(145deg, #0a0303, #140808);
+            border-radius: 45px;
+            padding: 30px 25px;
+            margin-bottom: 30px;
+            box-shadow: 
+                inset 0 8px 12px rgba(0, 0, 0, 0.7),
+                inset 0 -2px 0 rgba(255, 255, 255, 0.05),
+                0 10px 20px rgba(0, 0, 0, 0.4);
+            text-align: right;
+            border: 1px solid rgba(199, 10, 10, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .display-3d::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            transform: skewX(-20deg);
+        }
+
+        .expression {
+            font-size: 1rem;
+            font-family: 'SF Mono', 'Courier New', monospace;
+            color: #d4af37;
+            min-height: 28px;
+            letter-spacing: 1px;
+            text-shadow: 0 0 5px rgba(212, 175, 55, 0.5);
+            margin-bottom: 12px;
+            word-break: break-all;
+        }
+
+        .result {
+            font-size: 3.5rem;
+            font-family: 'SF Mono', 'Courier New', monospace;
+            font-weight: 700;
+            color: #ff4433;
+            text-shadow: 
+                0 0 10px #ff0000,
+                0 0 20px #cc0000,
+                2px 2px 0 #4a0000;
+            letter-spacing: 2px;
+            word-break: break-word;
+            line-height: 1.2;
+        }
+
+        /* Grade de botões 3D */
+        .buttons-3d {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        /* Botão realista 3D */
+        .btn-3d {
+            border: none;
+            border-radius: 45px;
+            padding: 18px 0;
+            font-size: 1.7rem;
+            font-weight: 600;
+            font-family: -apple-system, 'SF Pro Display', sans-serif;
+            cursor: pointer;
+            transition: all 0.06s linear;
+            text-align: center;
+            position: relative;
+            background-size: cover;
+            transform-style: preserve-3d;
+        }
+
+        /* Botão vermelho Flamengo */
+        .btn-red {
+            background: linear-gradient(145deg, #e02020, #a00808);
+            color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+            box-shadow: 
+                0 8px 0 #5a0000,
+                0 4px 15px rgba(0,0,0,0.3),
+                inset 0 1px 0 rgba(255,255,255,0.3);
+        }
+
+        /* Botão preto */
+        .btn-black {
+            background: linear-gradient(145deg, #2a2a2a, #121212);
+            color: #f0e0c0;
+            text-shadow: 0 1px 1px rgba(0,0,0,0.5);
+            box-shadow: 
+                0 8px 0 #050505,
+                0 4px 12px rgba(0,0,0,0.4),
+                inset 0 1px 0 rgba(255,255,255,0.2);
+        }
+
+        /* Botão dourado */
+        .btn-gold {
+            background: linear-gradient(145deg, #e8c44a, #b8860b);
+            color: #2a0a0a;
+            font-weight: 700;
+            text-shadow: 0 1px 0 #ffdd99;
+            box-shadow: 
+                0 8px 0 #7a4a00,
+                0 4px 12px rgba(0,0,0,0.3),
+                inset 0 1px 0 rgba(255,255,200,0.6);
+        }
+
+        /* Botão clear especial */
+        .btn-clear {
+            background: linear-gradient(145deg, #9a3a2a, #6e2010);
+            color: #ffefcf;
+            font-weight: 700;
+            box-shadow: 0 8px 0 #3a0800, inset 0 1px 0 rgba(255,255,255,0.2);
+        }
+
+        /* Botão igual destaque */
+        .btn-equals {
+            background: radial-gradient(circle at 30% 30%, #ff3030, #b00000);
+            color: #fff5e0;
+            font-size: 2rem;
+            font-weight: 800;
+            box-shadow: 0 8px 0 #6a0000, inset 0 2px 0 rgba(255,255,200,0.4);
+            text-shadow: 0 1px 2px darkred;
+        }
+
+        /* Efeito pressionado 3D */
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 
+                0 4px 0 #5a0000,
+                0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .btn-black:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #050505;
+        }
+
+        .btn-gold:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #7a4a00;
+        }
+
+        .btn-clear:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #3a0800;
+        }
+
+        .btn-equals:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #6a0000;
+        }
+
+        .btn-zero {
+            grid-column: span 2;
+        }
+
+        /* Responsividade */
+        @media (max-width: 480px) {
+            .calculator-body {
+                padding: 18px 16px 25px 16px;
+            }
+            .btn-3d {
+                padding: 14px 0;
+                font-size: 1.4rem;
+            }
+            .result {
+                font-size: 2.5rem;
+            }
+            .expression {
+                font-size: 0.85rem;
+            }
+            .buttons-3d {
+                gap: 10px;
+            }
+            .red-strip, .black-strip {
+                width: 35px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .btn-3d {
+                padding: 12px 0;
+                font-size: 1.2rem;
+            }
+            .result {
+                font-size: 2rem;
+            }
+        }
+
+        /* Animações sutis */
+        @keyframes pulse {
+            0% { text-shadow: 0 0 5px #ff4433; }
+            100% { text-shadow: 0 0 20px #ff1100, 0 0 5px #ff6644; }
+        }
+
+        .result {
+            animation: pulse 2s infinite alternate;
+        }
+
+        /* Detalhe extra: estrela flamengo */
+        .footer-note {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: #b85c3a;
+            text-shadow: 0 1px 2px black;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+<div class="calculator-3d">
+    <div class="calculator-body">
+        <div class="flamengo-header">
+            <div class="shield-decoration">
+                <div class="red-strip"></div>
+                <div class="black-strip"></div>
+            </div>
+            <div class="fla-logo">⚫🔴 MENGÃO 3D 🔴⚫</div>
+            <div class="shield-decoration">
+                <div class="black-strip"></div>
+                <div class="red-strip"></div>
+            </div>
+        </div>
+
+        <!-- Display 3D -->
+        <div class="display-3d">
+            <div class="expression" id="expression">0</div>
+            <div class="result" id="result">0</div>
+        </div>
+
+        <!-- Botões 3D -->
+        <div class="buttons-3d">
+            <button class="btn-3d btn-clear" data-action="clear">AC</button>
+            <button class="btn-3d btn-black" data-action="negate">+/-</button>
+            <button class="btn-3d btn-black" data-action="percent">%</button>
+            <button class="btn-3d btn-red" data-op="/">÷</button>
+
+            <button class="btn-3d btn-black" data-num="7">7</button>
+            <button class="btn-3d btn-black" data-num="8">8</button>
+            <button class="btn-3d btn-black" data-num="9">9</button>
+            <button class="btn-3d btn-red" data-op="*">×</button>
+
+            <button class="btn-3d btn-black" data-num="4">4</button>
+            <button class="btn-3d btn-black" data-num="5">5</button>
+            <button class="btn-3d btn-black" data-num="6">6</button>
+            <button class="btn-3d btn-red" data-op="-">−</button>
+
+            <button class="btn-3d btn-black" data-num="1">1</button>
+            <button class="btn-3d btn-black" data-num="2">2</button>
+            <button class="btn-3d btn-black" data-num="3">3</button>
+            <button class="btn-3d btn-red" data-op="+">+</button>
+
+            <button class="btn-3d btn-black btn-zero" data-num="0">0</button>
+            <button class="btn-3d btn-gold" data-num=".">,</button>
+            <button class="btn-3d btn-equals" data-action="equals">=</button>
+        </div>
+        <div class="footer-note">
+            🏆 FLAMENGO - 3D REALISTA 🏆
+        </div>
+    </div>
+</div>
+
+<script>
+    // Estado da calculadora profissional
+    let currentInput = "0";
+    let previousInput = null;
+    let currentOperator = null;
+    let waitingForOperand = false;
+    let expressionDisplay = "0";
+
+    const expressionElem = document.getElementById('expression');
+    const resultElem = document.getElementById('result');
+
+    function formatNumberStr(numStr) {
+        if (numStr === null || numStr === undefined) return "0";
+        if (numStr === "Erro") return "ERRO";
+        let num = parseFloat(numStr);
+        if (isNaN(num)) return "0";
+        
+        // Verifica decimais excessivos
+        let normalized = numStr.replace(',', '.');
+        let parts = normalized.split('.');
+        if (parts.length === 2 && parts[1].length > 8) {
+            num = parseFloat(num);
+            let formatted = num.toFixed(8).replace(/\.?0+$/, '');
+            return formatted.replace('.', ',');
+        }
+        if (Number.isInteger(num)) {
+            return num.toString();
+        }
+        return num.toString().replace('.', ',');
+    }
+
+    function updateDisplayUI() {
+        let displayResult = formatNumberStr(currentInput);
+        resultElem.innerText = displayResult;
+        
+        if (expressionDisplay && expressionDisplay !== "0" && expressionDisplay !== "") {
+            expressionElem.innerText = expressionDisplay;
+        } else {
+            expressionElem.innerText = displayResult;
+        }
+    }
+
+    function normalizeDecimal(value) {
+        return value.replace(',', '.');
+    }
+
+    function getOperatorSymbol(op) {
+        switch(op) {
+            case '+': return '+';
+            case '-': return '−';
+            case '*': return '×';
+            case '/': return '÷';
+            default: return '';
+        }
+    }
+
+    function evaluateOperation() {
+        if (currentOperator === null || previousInput === null || waitingForOperand) {
+            return currentInput;
+        }
+        let a = parseFloat(normalizeDecimal(previousInput));
+        let b = parseFloat(normalizeDecimal(currentInput));
+        if (isNaN(a) || isNaN(b)) return currentInput;
+        
+        let result;
+        switch(currentOperator) {
+            case '+': result = a + b; break;
+            case '-': result = a - b; break;
+            case '*': result = a * b; break;
+            case '/': 
+                if (b === 0) return "Erro";
+                result = a / b; 
+                break;
+            default: return currentInput;
+        }
+        if (typeof result === 'number' && !isNaN(result)) {
+            result = parseFloat(result.toFixed(10));
+            return result.toString();
+        }
+        return "Erro";
+    }
+
+    function inputDigit(digit) {
+        if (waitingForOperand) {
+            currentInput = digit;
+            waitingForOperand = false;
+            if (currentOperator && previousInput !== null) {
+                expressionDisplay = formatNumberStr(previousInput) + " " + getOperatorSymbol(currentOperator) + " " + currentInput;
+            } else {
+                expressionDisplay = currentInput;
+            }
+            updateDisplayUI();
+            return;
+        }
+        
+        if (digit === '.') {
+            let currentCheck = currentInput.replace(',', '.');
+            if (currentCheck.includes('.')) return;
+            currentInput = currentInput + ',';
+            updateDisplayUI();
+            return;
+        }
+        
+        if (currentInput === "0" && digit === "0") return;
+        if (currentInput === "0" && digit !== ',') {
+            currentInput = digit;
+        } else {
+            currentInput = currentInput + digit;
+        }
+        
+        if (currentOperator && previousInput !== null && !waitingForOperand) {
+            expressionDisplay = formatNumberStr(previousInput) + " " + getOperatorSymbol(currentOperator) + " " + currentInput;
+        } else {
+            expressionDisplay = currentInput;
+        }
+        updateDisplayUI();
+    }
+
+    function setOperator(op) {
+        if (currentOperator !== null && !waitingForOperand && previousInput !== null) {
+            let result = evaluateOperation();
+            if (result === "Erro") {
+                clearAll();
+                resultElem.innerText = "ERRO!";
+                expressionElem.innerText = "DIVISÃO INVÁLIDA";
+                currentInput = "0";
+                previousInput = null;
+                currentOperator = null;
+                waitingForOperand = false;
+                expressionDisplay = "0";
+                return;
+            }
+            previousInput = result;
+            currentInput = result;
+            expressionDisplay = formatNumberStr(previousInput) + " " + getOperatorSymbol(op);
+            waitingForOperand = true;
+            currentOperator = op;
+            updateDisplayUI();
+        } else {
+            if (!waitingForOperand && previousInput === null) {
+                previousInput = currentInput;
+                currentOperator = op;
+                expressionDisplay = formatNumberStr(previousInput) + " " + getOperatorSymbol(op);
+                waitingForOperand = true;
+                updateDisplayUI();
+            } else if (waitingForOperand && previousInput !== null) {
+                currentOperator = op;
+                expressionDisplay = formatNumberStr(previousInput) + " " + getOperatorSymbol(op) + " " + currentInput;
+                updateDisplayUI();
+            } else {
+                previousInput = currentInput;
+                currentOperator = op;
+                expressionDisplay = formatNumberStr(previousInput) + " " + getOperatorSymbol(op);
+                waitingForOperand = true;
+                updateDisplayUI();
+            }
+        }
+    }
+
+    function clearAll() {
+        currentInput = "0";
+        previousInput = null;
+        currentOperator = null;
+        waitingForOperand = false;
+        expressionDisplay = "0";
+        updateDisplayUI();
+    }
+
+    function negate() {
+        if (currentInput === "Erro") {
+            clearAll();
+            return;
+        }
+        let num = parseFloat(normalizeDecimal(currentInput));
+        if (isNaN(num)) currentInput = "0";
+        else {
+            num = -num;
+            currentInput = num.toString();
+        }
+        if (currentOperator && previousInput !== null && !waitingForOperand) {
+            expressionDisplay = formatNumberStr(previousInput) + " " + getOperatorSymbol(currentOperator) + " " + currentInput;
+        } else {
+            expressionDisplay = currentInput;
+        }
+        updateDisplayUI();
+    }
+
+    function percent() {
+        if (currentInput === "Erro") {
+            clearAll();
+            return;
+        }
+        let num = parseFloat(normalizeDecimal(currentInput));
+        if (isNaN(num)) num = 0;
+        let percentValue = num / 100;
+        
+        if (currentOperator && previousInput !== null && !waitingForOperand) {
+            let base = parseFloat(normalizeDecimal(previousInput));
+            if (!isNaN(base)) {
+                percentValue = base * (num / 100);
+            }
+            currentInput = percentValue.toString();
+            let result = evaluateOperation();
+            if (result !== "Erro" && result !== undefined) {
+                currentInput = result.toString();
+                previousInput = null;
+                currentOperator = null;
+                waitingForOperand = false;
+                expressionDisplay = currentInput;
+                updateDisplayUI();
+            } else {
+                clearAll();
+                resultElem.innerText = "ERROR";
+            }
+            return;
+        }
+        currentInput = percentValue.toString();
+        if (currentOperator && previousInput !== null) {
+            expressionDisplay = formatNumberStr(previousInput) + " " + getOperatorSymbol(currentOperator) + " " + currentInput;
+        } else {
+            expressionDisplay = currentInput;
+        }
+        updateDisplayUI();
+    }
+
+    function equals() {
+        if (currentOperator === null || previousInput === null || waitingForOperand) {
+            previousInput = null;
+            currentOperator = null;
+            waitingForOperand = false;
+            expressionDisplay = currentInput;
+            updateDisplayUI();
+            return;
+        }
+        let result = evaluateOperation();
+        if (result === "Erro") {
+            clearAll();
+            expressionElem.innerText = "⚠️ ERRO - DIV/0 ⚠️";
+            resultElem.innerText = "IMPOSSÍVEL";
+            currentInput = "0";
+            previousInput = null;
+            currentOperator = null;
+            waitingForOperand = false;
+            expressionDisplay = "0";
+            return;
+        }
+        currentInput = result;
+        previousInput = null;
+        currentOperator = null;
+        waitingForOperand = false;
+        expressionDisplay = currentInput;
+        updateDisplayUI();
+    }
+
+    function handleAction(action) {
+        switch(action) {
+            case 'clear': clearAll(); break;
+            case 'negate': negate(); break;
+            case 'percent': percent(); break;
+            case 'equals': equals(); break;
+            default: break;
+        }
+    }
+
+    // Eventos para todos os botões
+    const allButtons = document.querySelectorAll('.btn-3d');
+    allButtons.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const numVal = btn.getAttribute('data-num');
+            const opVal = btn.getAttribute('data-op');
+            const actVal = btn.getAttribute('data-action');
+            
+            if (numVal !== null) {
+                inputDigit(numVal);
+            } else if (opVal !== null) {
+                setOperator(opVal);
+            } else if (actVal !== null) {
+                handleAction(actVal);
+            }
+            
+            // Feedback adicional com efeito 3D sonoro não, visual
+            btn.style.transform = 'translateY(4px)';
+            setTimeout(() => {
+                if (btn) btn.style.transform = '';
+            }, 80);
+        });
+        
+        btn.addEventListener('touchstart', (e) => {
+            // Apenas feedback
+        });
+    });
+    
+    // Teclado suporte
+    window.addEventListener('keydown', (e) => {
+        const k = e.key;
+        if ((k >= '0' && k <= '9') || k === '.') {
+            e.preventDefault();
+            inputDigit(k === '.' ? ',' : k);
+        } else if (k === '+' || k === '-' || k === '*' || k === '/') {
+            e.preventDefault();
+            const mapOp = {'+':'+','-':'-','*':'*','/':'/'};
+            setOperator(mapOp[k]);
+        } else if (k === 'Enter' || k === '=') {
+            e.preventDefault();
+            equals();
+        } else if (k === 'Escape' || k === 'c' || k === 'C') {
+            e.preventDefault();
+            clearAll();
+        } else if (k === '%') {
+            e.preventDefault();
+            percent();
+        }
+    });
+    
+    clearAll();
+</script>
+</body>
+</html>
